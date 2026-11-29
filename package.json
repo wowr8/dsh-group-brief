@@ -2,7 +2,7 @@
   "name": "dsh-group-brief",
   "version": "1.0.0-beta.1",
   "type": "module",
-  "description": "在 DeepSeek Harness 里把本机微信 / QQ 群消息做成中文简报：只读采集、增量过滤、模型汇总，输出 PNG 长图 / HTML / Markdown。",
+  "description": "非官方自用工具：在 DeepSeek Harness 里把本机微信 / QQ 群消息做成中文简报（只读采集、模型汇总，输出 PNG 长图 / HTML / Markdown）。",
   "license": "MIT",
   "author": "wowr8",
   "repository": {
@@ -57,7 +57,8 @@
     "collector/qq/qqnt.mjs",
     "collector/qq/key-catcher.mjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
     ".": "./dsh-plugin.mjs",
