@@ -4,7 +4,15 @@
   "type": "module",
   "description": "在 DeepSeek Harness 里把本机微信 / QQ 群消息做成中文简报：只读采集、增量过滤、模型汇总，输出 PNG 长图 / HTML / Markdown。",
   "license": "MIT",
-  "author": "wowr",
+  "author": "wowr8",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wowr8/dsh-group-brief.git"
+  },
+  "homepage": "https://github.com/wowr8/dsh-group-brief#readme",
+  "bugs": {
+    "url": "https://github.com/wowr8/dsh-group-brief/issues"
+  },
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",

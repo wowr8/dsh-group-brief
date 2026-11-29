@@ -83,7 +83,7 @@
 ## 安装
 
 ```bash
-git clone https://github.com/<your-name>/dsh-group-brief.git
+git clone https://github.com/wowr8/dsh-group-brief.git
 cd dsh-group-brief
 npm install
 ```
