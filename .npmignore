@@ -1,0 +1,15 @@
+# 开发/取证脚本、密钥与转储绝不进包
+tests/
+.state/
+state/
+backups/
+.testdata/
+**/*.log
+**/*-log.txt
+**/candidates.txt
+**/qq-candidates.txt
+**/key-found.txt
+**/*.ps1
+**/dump*.json
+tools/
+*.drawio

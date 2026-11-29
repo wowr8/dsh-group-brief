@@ -1,0 +1,87 @@
+{
+  "name": "dsh-group-brief",
+  "version": "1.0.0-beta.1",
+  "type": "module",
+  "description": "在 DeepSeek Harness 里把本机微信 / QQ 群消息做成中文简报：只读采集、增量过滤、模型汇总，输出 PNG 长图 / HTML / Markdown。",
+  "license": "MIT",
+  "author": "wowr",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "wechat",
+    "group-chat",
+    "report"
+  ],
+  "engines": {
+    "node": ">=22.13",
+    "dsh": ">=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-rc.2 <0.3.0-0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "fzstd": "^0.1.1",
+    "sql.js": "^1.13.0"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  },
+  "files": [
+    "dsh-plugin.mjs",
+    "tool-definitions.mjs",
+    "runtime-paths.mjs",
+    "native-settings.mjs",
+    "native-settings-transport.mjs",
+    "native-brief.mjs",
+    "native-model-settings.mjs",
+    "native-schedule.mjs",
+    "client.js",
+    "cordis.bundle.yml",
+    "service.mjs",
+    "delivery.mjs",
+    "report/",
+    "collector/index.mjs",
+    "collector/pipeline.mjs",
+    "collector/filters.mjs",
+    "collector/key-store.mjs",
+    "collector/lib/",
+    "collector/qq/collect.mjs",
+    "collector/qq/qqnt.mjs",
+    "collector/qq/key-catcher.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./dsh-plugin.mjs",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.bundle.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "os": [
+    "win32"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-rc.2 <0.3.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh": {
+      "optional": true
+    }
+  }
+}
