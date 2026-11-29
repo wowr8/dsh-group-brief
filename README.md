@@ -11,10 +11,23 @@
 
 ---
 
+## 界面预览
+
+<table>
+<tr>
+<td><img src="assets/screenshot-1.png" width="260" alt="微信报告"></td>
+<td><img src="assets/screenshot-2.png" width="260" alt="QQ 报告"></td>
+<td><img src="assets/screenshot-3.png" width="260" alt="功能一览"></td>
+</tr>
+</table>
+
+---
+
 ## 目录
 
 - [它解决什么问题](#它解决什么问题)
 - [功能特性](#功能特性)
+- [界面预览](#界面预览)
 - [工作原理](#工作原理)
 - [环境要求](#环境要求)
 - [安装](#安装)
