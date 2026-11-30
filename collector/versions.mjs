@@ -29,7 +29,7 @@ export function compareVersion(a, b) {
 
 export function clientVersionCheck(platform, installed, supported = SUPPORTED_CLIENTS[platform]) {
   if (!supported) return { ok: false, level: 'bad', detail: '没有配置该平台的版本范围', fix: '联系作者更新插件。' };
-  if (!installed) return { ok: false, level: 'warn', detail: '没检测到本机客户端版本', fix: '确认微信 / QQ 已安装并至少登录过一次。' };
+  if (!installed) return { ok: false, level: 'bad', detail: '没检测到本机客户端版本', fix: '确认微信 / QQ 已安装并至少登录过一次。' };
   const low = compareVersion(installed, supported.min);
   const high = compareVersion(installed, supported.max);
   const ok = low !== null && high !== null && low >= 0 && high <= 0;

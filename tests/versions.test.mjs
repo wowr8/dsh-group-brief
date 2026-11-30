@@ -24,5 +24,5 @@ test('高于已测试上限或读不到版本时不算通过', () => {
   assert.match(high.detail, /高于已测试上限/);
   const none = clientVersionCheck('qq', '', SUPPORTED_CLIENTS.qq);
   assert.equal(none.ok, false);
-  assert.equal(none.level, 'warn');
+  assert.equal(none.level, 'bad');
 });
