@@ -565,15 +565,14 @@ window.__ModuleLoader__.load({
       // ---------- 高级 ----------
       const level = item => (item.ok ? 'ok' : item.level === 'warn' ? 'warn' : 'bad');
       const okCount = diagnostics ? (diagnostics.checks || []).filter(item => item.ok).length : 0;
+      const diagStatus = item => (item.ok ? '通过' : item.level === 'warn' ? '提醒' : '不通过');
       const diagnosticsList = diagnostics
-        ? h('div', { key: 'diag-list', style: { ...column, gap: 4 } }, ...(diagnostics.checks || []).map(item => (item.ok
-            ? h('div', { key: item.name, style: { ...row, gap: 6, fontSize: 13 } }, h('span', { style: dot('ok') }), h('span', { style: { fontSize: 13 } }, item.name))
-            : h('div', { key: item.name, style: { ...column, gap: 2, paddingTop: 6, borderTop: '1px solid var(--dsw-alias-border-l1)' } },
-                h('div', { key: 'k', style: { ...row, gap: 6 } },
-                  h('span', { style: dot(level(item)) }),
-                  h('span', { style: { fontSize: 13, fontWeight: 500 } }, item.name),
-                  item.detail ? h('span', { style: { fontSize: 12.5, color: inkSoft } }, item.detail) : null),
-                item.fix ? h('p', { style: { ...muted, paddingLeft: 16 } }, '处理：' + item.fix) : null))))
+        ? h('div', { key: 'diag-list', style: { ...column, gap: 4 } }, ...(diagnostics.checks || []).map(item =>
+            h('div', { key: item.name, style: { ...column, gap: 2, paddingTop: 6, borderTop: '1px solid var(--dsw-alias-border-l1)' } },
+              h('div', { key: 'k', style: { ...row, gap: 6 } },
+                h('span', { style: dot(level(item)) }),
+                h('span', { style: { fontSize: 13, fontWeight: 500 } }, item.name + '（' + diagStatus(item) + '：' + (item.detail || '—') + '）')),
+              item.fix ? h('p', { style: { ...muted, paddingLeft: 16 } }, '处理：' + item.fix) : null)))
         : null;
       const modelInfo = modelState || status?.model || null;
       const modelProviders = modelInfo?.providers || [];
@@ -600,7 +599,7 @@ window.__ModuleLoader__.load({
         card('a-diag', '自检', [
           h('div', { key: 'diag-actions', style: row },
             button(diagBusy ? '检查中…' : '开始自检', 'diagnostics', () => runDiagnostics(), diagBusy || disabled, 'primary'),
-            diagnostics ? h('span', { key: 'diag-sum', style: { fontSize: 12.5, fontWeight: 500, color: diagnostics.ok ? '#1a7f37' : '#b42318' } }, '通过了 ' + okCount + ' / ' + (diagnostics.total || (diagnostics.checks || []).length) + ' 项') : null),
+            diagnostics ? h('span', { key: 'diag-sum', style: { fontSize: 12.5, fontWeight: 500, color: diagnostics.ok ? '#1a7f37' : '#b42318' } }, '通过 ' + okCount + ' / ' + (diagnostics.total || (diagnostics.checks || []).length) + ' 项 · 不通过 ' + ((diagnostics.total || (diagnostics.checks || []).length) - okCount) + ' 项') : null),
           diagnostics?.error ? h('p', { key: 'diag-err', style: warn }, '自检没跑完：' + diagnostics.error) : null,
           diagnostics && !diagnostics.error && diagnostics.ok === false ? note('下面标红的是没通过的项，按「处理」自查；改完再点一次。') : null,
           diagnosticsList,

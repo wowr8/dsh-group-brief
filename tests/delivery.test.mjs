@@ -25,19 +25,28 @@ test('没有会话服务时如实失败并落盘到收件箱', async () => {
   assert.equal(fs.existsSync(path.join(result.spooled.dir, 'message.md')), true);
 });
 
-test('有活动助手时用 createUserMessage + followup 投递', async () => {
+test('有活动助手时把报告文件作为附件投递，不在正文里堆路径', async () => {
   const p = setup();
   const sent = [];
+  const file = path.join(root, 'a.png');
+  fs.writeFileSync(file, 'png-bytes');
+  const saved = [];
+  const attachments = { saveFile: async ({ data, name }) => { const ref = { attachmentId: 'sha256:test', name, bytes: data.byteLength }; saved.push(ref); return ref; } };
   const agent = { session: { id: 's-1' }, followup: (message) => { sent.push(message); } };
-  const ctx = { get: (name) => (name === 'agents' ? { get: (id) => (id === 's-1' ? agent : undefined) } : undefined) };
+  const ctx = { get: (name) => (name === 'agents' ? { get: (id) => (id === 's-1' ? agent : undefined) } : name === 'attachments' ? attachments : undefined) };
   const delivery = new DeliveryService({ ctx, paths: p, llmLoader: async () => fakeLlm() });
   delivery.rememberSession('s-1');
-  const result = await delivery.send({ runId: 'r2', text: '正文', files: [{ file: 'C:/x/a.png' }] });
+  const result = await delivery.send({ runId: 'r2', text: '正文', files: [{ file }] });
   assert.equal(result.ok, true);
   assert.equal(result.via, 'agents.followup');
   assert.equal(sent.length, 1);
   assert.match(sent[0].content[0].text, /正文/);
-  assert.match(sent[0].content[0].text, /a\.png/);
+  assert.match(sent[0].content[0].text, /报告文件见下方附件/);
+  assert.ok(!sent[0].content[0].text.includes(file), '正文不应再显示原始路径');
+  assert.equal(sent[0].content[1].type, 'file');
+  assert.equal(sent[0].content[1].attachment.name, 'a.png');
+  assert.equal(sent[0].content[1].attachment.bytes, 9);
+  assert.equal(saved.length, 1);
   assert.equal(sent[0].source.kind, 'user');
   assert.equal(delivery.readPending().entries.at(-1).delivered, true);
 });

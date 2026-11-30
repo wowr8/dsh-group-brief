@@ -49,6 +49,7 @@
     "delivery.mjs",
     "report/",
     "collector/index.mjs",
+    "collector/versions.mjs",
     "collector/pipeline.mjs",
     "collector/filters.mjs",
     "collector/key-store.mjs",

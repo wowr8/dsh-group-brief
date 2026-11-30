@@ -148,8 +148,9 @@ test('自检结果在卡片里逐项列出问题与处理办法', () => {
   const mod = loadBundle(seeds);
   const texts = [];
   collect(mod.SettingsPage({ rpc: { call: async () => ({}) } }), texts);
-  assert.ok(texts.some(t => t.includes('通过了 2 / 3 项')), '缺少通过统计');
+  assert.ok(texts.some(t => t.includes('通过 2 / 3 项 · 不通过 1 项')), '缺少通过/不通过统计');
   assert.ok(texts.some(t => t.includes('QQ 库口令')), '缺少问题项');
+  assert.ok(texts.some(t => t.includes('微信数据库（通过：1 个账号 · 3 个库密钥）')), '通过项也要显示详情');
   assert.ok(texts.some(t => t.includes('处理：在 QQ 页点自动抓取口令。')), '缺少处理办法');
   assert.ok(!texts.includes('自检已完成。'), '不应在页头弹成功提示');
 });

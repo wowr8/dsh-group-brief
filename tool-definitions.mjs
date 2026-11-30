@@ -80,7 +80,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'wx_diagnostics',
-    description: '自检 12 项：微信/QQ 登录态与数据库、采集可行性、时间范围查询、生成报告、发送、过滤规则、待重试轮、补跑检查、磁盘空间。',
+    description: '自检 14 项：微信/QQ 登录态与数据库、客户端版本、采集可行性、时间范围查询、生成报告、发送、过滤规则、待重试轮、补跑检查、磁盘空间。',
     parameters: empty(),
   },
 ];

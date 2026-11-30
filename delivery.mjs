@@ -154,13 +154,41 @@ export class DeliveryService {
     try { fs.writeFileSync(this.pendingFile(), JSON.stringify({ entries }, null, 2) + '\n'); } catch { /* 同上 */ }
   }
 
+  // 把报告文件存成 DSH 附件，聊天里显示为可点开的文件卡片；失败时退回 Markdown 文件链接。
+  async buildFileBlocks(files, signal) {
+    const attachments = safeGet(this.ctx, 'attachments');
+    const blocks = [];
+    const fallback = [];
+    for (const item of files) {
+      const file = typeof item === 'string' ? item : item?.file;
+      if (!file) continue;
+      signal?.throwIfAborted();
+      try {
+        if (typeof attachments?.saveFile === 'function') {
+          const ref = await attachments.saveFile({ data: fs.readFileSync(file), name: path.basename(file), signal });
+          blocks.push({ type: 'file', attachment: ref });
+          continue;
+        }
+      } catch { /* 附件服务不可用就退回链接 */ }
+      fallback.push(file);
+    }
+    return { blocks, fallback };
+  }
+
+  markdownFileLink(file) {
+    const name = path.basename(file).replace(/[\[\]]/g, '');
+    return '- [' + name + '](<' + String(file).replace(/\\/g, '/') + '>)';
+  }
+
   // 失败不抛：返回结构化结果，调用方据此标 ok / fail。
   async send({ runId, sessionId, text, files = [], signal } = {}) {
     const spooled = this.spool({ runId, text, files, meta: { sessionId } });
     const targetId = this.targetSessionId(sessionId);
-    const body = files.length
-      ? String(text || '') + '\n\n附件：\n' + files.map((f) => '- ' + (f.file || f)).join('\n')
-      : String(text || '');
+    const { blocks, fallback } = await this.buildFileBlocks(files, signal);
+    let body = String(text || '');
+    if (blocks.length) body += '\n\n报告文件见下方附件。';
+    if (fallback.length) body += (body ? '\n\n' : '') + '报告文件：\n' + fallback.map((file) => this.markdownFileLink(file)).join('\n');
+    const content = [{ type: 'text', text: body }, ...blocks];
     const llm = await this.llmLoader();
     if (!llm?.createUserMessage) {
       return { ok: false, spooled, via: null, error: '当前 DSH 版本取不到消息构造函数，整轮结果已保存到待发收件箱。' };
@@ -172,7 +200,7 @@ export class DeliveryService {
     }
     try {
       signal?.throwIfAborted();
-      const message = llm.createUserMessage({ content: [{ type: 'text', text: body }], source: { kind: 'user' } });
+      const message = llm.createUserMessage({ content, source: { kind: 'user' } });
       await agent.followup(message);
       this.markPending(runId, { delivered: true, via: 'agents.followup', sessionId: targetId, at: new Date().toISOString() });
       return { ok: true, via: 'agents.followup', sessionId: targetId, spooled };

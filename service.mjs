@@ -7,6 +7,7 @@ import { findWechatDataRoot, findAccountDirs } from './collector/index.mjs';
 import { DeliveryService } from './delivery.mjs';
 import { NativeModelSettings } from './native-model-settings.mjs';
 import { findQqAccounts } from './collector/qq/collect.mjs';
+import { detectClientVersions, clientVersionCheck, SUPPORTED_CLIENTS } from './collector/versions.mjs';
 import { loadKeys, loadQqKeys, saveQqKey as persistQqKey, qqKeyFor } from './collector/key-store.mjs';
 import { verifyQqPassphrase, readDbBytes } from './collector/qq/qqnt.mjs';
 import { listQqPids, dumpQqMem, scanDumpFile, page1Probe } from './collector/qq/key-catcher.mjs';
@@ -471,7 +472,7 @@ export class WechatBriefService {
     return { ok: true, platform, accounts, files, bytes };
   }
 
-  // ----- 自检（12 项，只读；每项给出短说明与一句可自查的处理办法） -----
+  // ----- 自检（14 项，只读；每项给出短说明与一句可自查的处理办法） -----
   async diagnostics() {
     const settings = this.loadSettings();
     const checks = [];
@@ -495,7 +496,14 @@ export class WechatBriefService {
     } catch { wxGroups = null; }
     add('微信采集', wxGroups !== null, wxGroups ? wxGroups.length + ' 个群可读' : '读不出群列表', '在「微信 → 采集群列表」点一次读取，看报什么错。');
 
-    // 4-6 QQ
+    // 4-5 客户端版本（只提示，不读聊天内容）
+    const installedVersions = await detectClientVersions();
+    for (const platform of PLATFORMS) {
+      const version = clientVersionCheck(platform, installedVersions[platform], SUPPORTED_CLIENTS[platform]);
+      add(PLATFORM_LABEL[platform] + '版本', version.ok, version.detail, version.fix, version.level);
+    }
+
+    // 6-8 QQ
     let qqAccounts = [];
     try { qqAccounts = findQqAccounts(); } catch { qqAccounts = []; }
     add('QQ 数据库', qqAccounts.length > 0, qqAccounts.length ? qqAccounts.length + ' 个账号，最新库 ' + (localHHMM(qqAccounts.slice().sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]?.mtime) || '--:--') : '没找到 QQ 的数据库', '先登录一次 QQ，再点刷新。');
